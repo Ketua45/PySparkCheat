@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cheat Sheet PySpark SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FAF6EE;
+    --bg-paper: #FFFCF5;
+    --ink: #1A1612;
+    --ink-soft: #4A4036;
+    --muted: #7A6F61;
+    --rule: #E8DFCC;
+    --rule-soft: #F0E9D9;
+    --accent: #E25822;
+    --accent-soft: #F4E5DA;
+    --code-bg: #1E1B17;
+    --code-text: #EFE6D6;
+    --table-stripe: #F5EFDF;
+    --shadow: 0 1px 2px rgba(26, 22, 18, 0.04), 0 4px 16px rgba(26, 22, 18, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(26, 22, 18, 0.03) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  /* ===== Layout ===== */
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header.hero {
+    padding: 80px 0 48px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  header.hero::before {
+    content: "⚡";
+    position: absolute;
+    top: 60px;
+    right: 24px;
+    font-size: 120px;
+    opacity: 0.08;
+    color: var(--accent);
+    transform: rotate(15deg);
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin: 0 0 24px;
+    font-variation-settings: "opsz" 144;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    max-width: 640px;
+    line-height: 1.5;
+    font-variation-settings: "opsz" 32;
+  }
+
+  /* ===== TOC + content layout ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 64px;
+    padding-bottom: 120px;
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  nav.toc h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  nav.toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: tocsec;
+  }
+
+  nav.toc li {
+    counter-increment: tocsec;
+    margin-bottom: 4px;
+  }
+
+  nav.toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    line-height: 1.4;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+  nav.toc a::before {
+    content: counter(tocsec, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  nav.toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* ===== Sections ===== */
+  main { min-width: 0; }
+
+  section.chapter {
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+
+  .chapter-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(32px, 4vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 24px;
+    font-variation-settings: "opsz" 72;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin: 36px 0 16px;
+    font-variation-settings: "opsz" 32;
+  }
+
+  p { margin: 0 0 16px; color: var(--ink-soft); }
+
+  /* ===== Code blocks ===== */
+  pre[class*="language-"] {
+    background: var(--code-bg) !important;
+    border-radius: 8px;
+    padding: 18px 20px !important;
+    font-size: 13.5px !important;
+    line-height: 1.6 !important;
+    margin: 16px 0 24px !important;
+    border: 1px solid #2A2622;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  code[class*="language-"], pre[class*="language-"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    text-shadow: none !important;
+  }
+
+  /* Inline code */
+  :not(pre) > code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--rule-soft);
+    color: var(--ink);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    border: 1px solid var(--rule);
+  }
+
+  /* ===== Tables ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    background: var(--bg-paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th {
+    background: var(--accent-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--table-stripe); }
+  td code, th code {
+    background: rgba(26, 22, 18, 0.06);
+    border: none;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child {
+    width: 38%;
+    min-width: 200px;
+  }
+
+  /* ===== Callouts ===== */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 20px;
+    margin: 20px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .callout.warn {
+    border-left-color: #C44A1F;
+    background: #FBE8DD;
+  }
+  .callout strong { color: var(--accent); font-weight: 600; }
+  .callout ul { margin: 8px 0 0; padding-left: 20px; }
+  .callout li { margin-bottom: 4px; }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center;
+    padding: 40px 0 80px;
+    color: var(--muted);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 18px;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    nav.toc {
+      position: static;
+      max-height: none;
+      padding: 16px;
+      background: var(--bg-paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    header.hero { padding: 48px 0 32px; }
+    header.hero::before { font-size: 80px; top: 32px; right: 12px; }
+    th:first-child, td:first-child { width: auto; min-width: 0; }
+    table { font-size: 13px; }
+    th, td { padding: 10px 12px; }
+  }
+
+  /* Scrollbar */
+  nav.toc::-webkit-scrollbar { width: 4px; }
+  nav.toc::-webkit-scrollbar-track { background: transparent; }
+  nav.toc::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Référence rapide · Manipulation de données</div>
+    <h1>PySpark SQL<br><em>Cheat Sheet</em></h1>
+    <p class="subtitle">Tout ce qu'il faut savoir sur la manipulation de DataFrames avec <code>pyspark.sql</code> — jointures, explode, fenêtres, et bien plus, avec une description de chaque fonction.</p>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <h4>Sommaire</h4>
+  <ol>
+    <li><a href="#s1">Setup &amp; Imports</a></li>
+    <li><a href="#s2">Création de DataFrames</a></li>
+    <li><a href="#s3">Inspection</a></li>
+    <li><a href="#s4">Sélection &amp; filtrage</a></li>
+    <li><a href="#s5">Opérations sur colonnes</a></li>
+    <li><a href="#s6">Jointures (Joins)</a></li>
+    <li><a href="#s7">Agrégations &amp; GroupBy</a></li>
+    <li><a href="#s8">Window functions</a></li>
+    <li><a href="#s9">Arrays, Maps, Structs &amp; Explode</a></li>
+    <li><a href="#s10">Fonctions string</a></li>
+    <li><a href="#s11">Fonctions date / heure</a></li>
+    <li><a href="#s12">Gestion des NULL</a></li>
+    <li><a href="#s13">Union, intersect, except</a></li>
+    <li><a href="#s14">UDF</a></li>
+    <li><a href="#s15">SQL natif</a></li>
+    <li><a href="#s16">Écriture de fichiers</a></li>
+    <li><a href="#s17">Performance</a></li>
+    <li><a href="#s18">Équivalences SQL ↔ DF</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="chapter" id="s1">
+  <span class="chapter-num">Chapitre 01</span>
+  <h2>Setup &amp; Imports</h2>
+<pre><code class="language-python">from pyspark.sql import SparkSession, Window
+from pyspark.sql import functions as F
+from pyspark.sql import types as T
+
+spark = (SparkSession.builder
+         .appName("MonApp")
+         .config("spark.sql.shuffle.partitions", "200")
+         .getOrCreate())</code></pre>
+<table>
+<thead><tr><th>Élément</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>SparkSession</code></td><td>Point d'entrée principal de Spark (remplace <code>SQLContext</code>/<code>HiveContext</code>).</td></tr>
+<tr><td><code>Window</code></td><td>Définit une fenêtre pour les fonctions analytiques (<code>rank</code>, <code>lag</code>...).</td></tr>
+<tr><td><code>functions as F</code></td><td>Module contenant toutes les fonctions SQL natives. Évite les conflits avec les builtins Python (<code>sum</code>, <code>min</code>, <code>abs</code>...).</td></tr>
+<tr><td><code>types as T</code></td><td>Types de données Spark (<code>IntegerType</code>, <code>StringType</code>...).</td></tr>
+<tr><td><code>.appName(...)</code></td><td>Nom de l'application (visible dans Spark UI).</td></tr>
+<tr><td><code>spark.sql.shuffle.partitions</code></td><td>Nombre de partitions générées par les opérations de shuffle (joins, groupBy). 200 par défaut.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s2">
+  <span class="chapter-num">Chapitre 02</span>
+  <h2>Création de DataFrames</h2>
+<pre><code class="language-python"># Depuis une liste de tuples
+df = spark.createDataFrame(
+    [(1, "Alice", 30), (2, "Bob", 25)],
+    ["id", "nom", "age"]
+)
+
+# Avec un schéma explicite
+schema = T.StructType([
+    T.StructField("id", T.IntegerType(), False),     # nullable=False
+    T.StructField("nom", T.StringType(), True),
+    T.StructField("age", T.IntegerType(), True),
+])
+df = spark.createDataFrame(data, schema)</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>spark.createDataFrame(data, schema)</code></td><td>Crée un DataFrame à partir d'une liste/RDD/Pandas DF. Le schéma peut être inféré ou explicite.</td></tr>
+<tr><td><code>T.StructType([...])</code></td><td>Définit un schéma comme une liste de <code>StructField</code>.</td></tr>
+<tr><td><code>T.StructField(name, type, nullable)</code></td><td>Définit une colonne (nom, type, autorise les nulls).</td></tr>
+</tbody>
+</table>
+
+<h3>Lecture de fichiers</h3>
+<pre><code class="language-python">df = spark.read.csv("file.csv", header=True, inferSchema=True)
+df = spark.read.parquet("path/")
+df = spark.read.json("file.json")
+df = spark.read.option("multiline", "true").json("file.json")</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>spark.read.csv(...)</code></td><td>Lit un (ou plusieurs) fichier CSV. <code>header=True</code> utilise la 1re ligne comme noms de colonnes ; <code>inferSchema=True</code> déduit les types (lent, fait 2 passes).</td></tr>
+<tr><td><code>spark.read.parquet(...)</code></td><td>Lit du Parquet (format colonnaire optimisé, à privilégier). Schéma et compression sont auto.</td></tr>
+<tr><td><code>spark.read.json(...)</code></td><td>Lit du JSON ligne par ligne (1 objet par ligne par défaut).</td></tr>
+<tr><td><code>.option("multiline", "true")</code></td><td>Permet de lire un JSON dont chaque enregistrement s'étale sur plusieurs lignes.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s3">
+  <span class="chapter-num">Chapitre 03</span>
+  <h2>Inspection</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.show(n=20, truncate=False)</code></td><td>Affiche les <code>n</code> premières lignes (action). <code>truncate=False</code> n'élide pas les longues chaînes.</td></tr>
+<tr><td><code>df.printSchema()</code></td><td>Imprime le schéma sous forme arborescente (utile pour les structs/arrays imbriqués).</td></tr>
+<tr><td><code>df.columns</code></td><td>Liste Python des noms de colonnes.</td></tr>
+<tr><td><code>df.dtypes</code></td><td>Liste de tuples <code>(nom, type)</code>.</td></tr>
+<tr><td><code>df.count()</code></td><td>Nombre de lignes (action — déclenche un job complet).</td></tr>
+<tr><td><code>df.describe(*cols)</code></td><td>Stats de base : count, mean, stddev, min, max.</td></tr>
+<tr><td><code>df.summary(...)</code></td><td>Comme <code>describe</code> mais avec percentiles.</td></tr>
+<tr><td><code>df.explain(extended=False)</code></td><td>Affiche le plan d'exécution physique (et logique si <code>extended=True</code>). Crucial pour le debug perf.</td></tr>
+<tr><td><code>df.first()</code> / <code>df.head(n)</code></td><td>Renvoie la 1re ligne / les <code>n</code> premières (objets <code>Row</code>).</td></tr>
+<tr><td><code>df.collect()</code></td><td>Rapatrie <strong>toutes</strong> les lignes au driver. ⚠️ À éviter sur gros volumes.</td></tr>
+<tr><td><code>df.take(n)</code></td><td>Comme <code>head(n)</code> mais retourne une liste (action).</td></tr>
+<tr><td><code>df.toPandas()</code></td><td>Convertit en Pandas DataFrame. ⚠️ Tout est rapatrié au driver.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s4">
+  <span class="chapter-num">Chapitre 04</span>
+  <h2>Sélection &amp; filtrage</h2>
+
+  <h3>Sélection</h3>
+<pre><code class="language-python">df.select("nom", "age")
+df.select(F.col("nom"), F.col("age") + 1)
+df.select(df.nom, (df.age * 2).alias("age_double"))
+df.selectExpr("nom", "age + 1 AS age_plus_1")</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.select(*cols)</code></td><td>Projette un sous-ensemble de colonnes (ou expressions).</td></tr>
+<tr><td><code>F.col("x")</code></td><td>Référence une colonne par son nom. Préférable à <code>df.x</code> quand le nom contient des caractères spéciaux ou est dynamique.</td></tr>
+<tr><td><code>.alias("nouveau_nom")</code></td><td>Renomme la colonne résultante d'une expression.</td></tr>
+<tr><td><code>df.selectExpr(...)</code></td><td>Comme <code>select</code> mais accepte des expressions SQL en chaîne.</td></tr>
+</tbody>
+</table>
+
+  <h3>Filtrage</h3>
+<pre><code class="language-python">df.filter(F.col("age") &gt; 25)
+df.filter((F.col("age") &gt; 25) &amp; (F.col("nom") != "Bob"))
+df.where("age &gt; 25 AND nom != 'Bob'")
+df.filter(F.col("nom").isin("Alice", "Bob"))
+df.filter(F.col("nom").like("A%"))
+df.filter(F.col("nom").rlike("^[A-Z]"))
+df.filter(F.col("age").between(20, 40))
+df.filter(F.col("email").isNull())
+df.filter(F.col("email").isNotNull())</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.filter(cond)</code> / <code>df.where(cond)</code></td><td>Filtre les lignes. Les deux sont strictement équivalents.</td></tr>
+<tr><td><code>&amp;</code>, <code>|</code>, <code>~</code></td><td>Opérateurs booléens (et, ou, non). ⚠️ Toujours mettre des parenthèses autour de chaque condition à cause de la priorité Python.</td></tr>
+<tr><td><code>.isin(*values)</code></td><td>Teste l'appartenance à une liste (équivaut à <code>IN</code> SQL).</td></tr>
+<tr><td><code>.like("A%")</code></td><td>Comparaison de motif SQL (<code>%</code> = n'importe quels caractères, <code>_</code> = un caractère).</td></tr>
+<tr><td><code>.rlike("regex")</code></td><td>Comparaison par expression régulière.</td></tr>
+<tr><td><code>.between(a, b)</code></td><td><code>a &lt;= col &lt;= b</code> (bornes incluses).</td></tr>
+<tr><td><code>.isNull()</code> / <code>.isNotNull()</code></td><td>Teste si la valeur est <code>NULL</code>.</td></tr>
+</tbody>
+</table>
+
+  <h3>Tri &amp; limitation</h3>
+<pre><code class="language-python">df.orderBy(F.col("age").desc(), F.col("nom").asc())
+df.sort(F.desc_nulls_last("age"))
+df.limit(10)
+df.distinct()
+df.dropDuplicates(["nom", "age"])</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.orderBy(*cols)</code> / <code>df.sort(*cols)</code></td><td>Trie le DataFrame globalement (équivalents).</td></tr>
+<tr><td><code>.asc()</code> / <code>.desc()</code></td><td>Sens du tri.</td></tr>
+<tr><td><code>F.asc_nulls_first</code> / <code>F.desc_nulls_last</code></td><td>Contrôle le placement des nulls.</td></tr>
+<tr><td><code>df.limit(n)</code></td><td>Conserve les <code>n</code> premières lignes (transformation, paresseuse).</td></tr>
+<tr><td><code>df.distinct()</code></td><td>Supprime les doublons sur <strong>toutes</strong> les colonnes.</td></tr>
+<tr><td><code>df.dropDuplicates(subset)</code></td><td>Supprime les doublons en ne considérant que <code>subset</code> (conserve la 1re occurrence).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s5">
+  <span class="chapter-num">Chapitre 05</span>
+  <h2>Opérations sur colonnes</h2>
+<pre><code class="language-python">df = df.withColumn("age_plus_1", F.col("age") + 1)
+df = df.withColumn("majeur", F.col("age") &gt;= 18)
+df = df.withColumnRenamed("nom", "prenom")
+df = df.drop("age", "email")
+df = df.withColumn("age", F.col("age").cast("string"))</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.withColumn(name, expr)</code></td><td>Ajoute (ou remplace) une colonne nommée <code>name</code> avec l'expression <code>expr</code>.</td></tr>
+<tr><td><code>df.withColumns({...})</code></td><td>Spark 3.3+ : ajoute plusieurs colonnes en une seule fois (plus rapide que des <code>withColumn</code> chaînés).</td></tr>
+<tr><td><code>df.withColumnRenamed(old, new)</code></td><td>Renomme une colonne. Pas d'erreur si elle n'existe pas.</td></tr>
+<tr><td><code>df.drop(*cols)</code></td><td>Supprime une ou plusieurs colonnes.</td></tr>
+<tr><td><code>.cast(type)</code></td><td>Convertit le type d'une colonne (<code>"int"</code>, <code>"double"</code>, <code>T.DoubleType()</code>...).</td></tr>
+</tbody>
+</table>
+
+  <h3>Conditionnel (CASE WHEN)</h3>
+<pre><code class="language-python">df = df.withColumn(
+    "categorie",
+    F.when(F.col("age") &lt; 18, "mineur")
+     .when(F.col("age") &lt; 65, "adulte")
+     .otherwise("senior")
+)</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.when(cond, val)</code></td><td>Première branche d'un <code>CASE WHEN</code>. Renvoie <code>val</code> si <code>cond</code> est vraie.</td></tr>
+<tr><td><code>.when(cond, val)</code> chaîné</td><td>Branches suivantes (équivaut à <code>WHEN ... THEN</code>).</td></tr>
+<tr><td><code>.otherwise(val)</code></td><td>Branche par défaut (équivaut à <code>ELSE</code>). Si omise, renvoie <code>NULL</code>.</td></tr>
+<tr><td><code>F.lit(val)</code></td><td>Crée une colonne constante (utile pour passer une valeur littérale là où une colonne est attendue).</td></tr>
+<tr><td><code>F.coalesce(*cols)</code></td><td>Renvoie la 1re valeur non-null parmi les colonnes données.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s6">
+  <span class="chapter-num">Chapitre 06</span>
+  <h2>Jointures (Joins) 🔗</h2>
+<pre><code class="language-python">df1.join(df2, on="id", how="inner")
+df1.join(df2, on=["id", "date"], how="left")
+df1.join(df2, df1.id == df2.user_id, "inner")
+df1.join(
+    df2,
+    (df1.id == df2.id) &amp; (df1.date &gt;= df2.date_debut),
+    "left"
+)</code></pre>
+<table>
+<thead><tr><th>Argument</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>on=</code></td><td>Condition de jointure : nom de colonne (string), liste de noms, ou expression booléenne. Si string/liste, les colonnes communes sont <strong>fusionnées</strong> dans le résultat.</td></tr>
+<tr><td><code>how=</code></td><td>Type de jointure (voir tableau ci-dessous).</td></tr>
+</tbody>
+</table>
+
+  <h3>Types de jointures</h3>
+<table>
+<thead><tr><th><code>how=</code></th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>inner</code></td><td>Lignes présentes dans <strong>les deux</strong> DataFrames (défaut).</td></tr>
+<tr><td><code>left</code> / <code>left_outer</code></td><td>Toutes les lignes de gauche + matches à droite (<code>NULL</code> si pas de match).</td></tr>
+<tr><td><code>right</code> / <code>right_outer</code></td><td>Toutes les lignes de droite + matches à gauche.</td></tr>
+<tr><td><code>outer</code> / <code>full</code></td><td>Union des deux côtés, <code>NULL</code> là où il n'y a pas de correspondance.</td></tr>
+<tr><td><code>left_semi</code></td><td>Lignes de gauche <strong>ayant</strong> un match à droite. Agit comme un filtre : aucune colonne de droite ne ressort.</td></tr>
+<tr><td><code>left_anti</code></td><td>Lignes de gauche <strong>n'ayant pas</strong> de match à droite (anti-jointure, équivaut à <code>NOT EXISTS</code>).</td></tr>
+<tr><td><code>cross</code></td><td>Produit cartésien (chaque ligne de gauche × chaque ligne de droite).</td></tr>
+</tbody>
+</table>
+
+  <h3>Gérer les colonnes en doublon</h3>
+<pre><code class="language-python"># Méthode 1 : string ou liste pour `on` → fusion automatique
+df1.join(df2, "id", "inner")
+
+# Méthode 2 : alias
+a = df1.alias("a"); b = df2.alias("b")
+a.join(b, F.col("a.id") == F.col("b.id")) \
+ .select("a.id", "a.nom", F.col("b.score"))
+
+# Méthode 3 : drop explicite
+df1.join(df2, df1.id == df2.id).drop(df2.id)</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.alias("a")</code></td><td>Donne un alias au DataFrame, pour désambiguïser les références en cas de noms de colonnes identiques.</td></tr>
+<tr><td><code>df.drop(col)</code></td><td>Supprime une colonne précise (utile pour retirer le doublon après jointure par expression).</td></tr>
+</tbody>
+</table>
+
+  <h3>Broadcast join</h3>
+<pre><code class="language-python">from pyspark.sql.functions import broadcast
+df_big.join(broadcast(df_small), "id", "left")</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.broadcast(df)</code></td><td>Force Spark à envoyer le DataFrame complet à chaque exécuteur. <strong>Énorme gain de perf</strong> pour les petites tables (&lt; ~100 Mo) car évite le shuffle de la grande table.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s7">
+  <span class="chapter-num">Chapitre 07</span>
+  <h2>Agrégations &amp; GroupBy 📊</h2>
+<pre><code class="language-python">df.agg(F.count("*"), F.avg("age"), F.max("age"))
+
+df.groupBy("pays").agg(
+    F.count("*").alias("n"),
+    F.avg("age").alias("age_moyen"),
+    F.sum("salaire").alias("masse_salariale"),
+    F.min("age").alias("age_min"),
+    F.max("age").alias("age_max"),
+    F.countDistinct("ville").alias("nb_villes"),
+    F.collect_list("nom").alias("noms"),
+    F.collect_set("nom").alias("noms_uniques")
+)
+
+df.groupBy("pays").pivot("annee").sum("ventes")
+df.groupBy("pays").pivot("annee", [2022, 2023, 2024]).sum("ventes")</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.agg(*exprs)</code></td><td>Agrégation globale (sans groupement).</td></tr>
+<tr><td><code>df.groupBy(*cols)</code></td><td>Regroupe les lignes ; renvoie un <code>GroupedData</code> à agréger.</td></tr>
+<tr><td><code>F.count("*")</code></td><td>Compte toutes les lignes (y compris les nulls). <code>F.count("col")</code> ignore les nulls.</td></tr>
+<tr><td><code>F.countDistinct(*cols)</code></td><td>Comptage de valeurs distinctes (exact mais coûteux ; utiliser <code>F.approx_count_distinct</code> pour estimation rapide).</td></tr>
+<tr><td><code>F.sum, F.avg, F.min, F.max</code></td><td>Aggrégations classiques.</td></tr>
+<tr><td><code>F.stddev, F.variance</code></td><td>Écart-type et variance (échantillon).</td></tr>
+<tr><td><code>F.collect_list("col")</code></td><td>Agrège les valeurs en un tableau (avec doublons, ordre non garanti).</td></tr>
+<tr><td><code>F.collect_set("col")</code></td><td>Agrège en un tableau <strong>sans doublons</strong>.</td></tr>
+<tr><td><code>F.first("col"), F.last("col")</code></td><td>Première / dernière valeur du groupe (ordre dépend du tri amont).</td></tr>
+<tr><td><code>.pivot(col)</code></td><td>Tableau croisé : transforme les valeurs distinctes de <code>col</code> en colonnes. Beaucoup plus rapide si on lui passe la liste explicite des valeurs (évite un job pour les découvrir).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s8">
+  <span class="chapter-num">Chapitre 08</span>
+  <h2>Window functions 🪟</h2>
+<pre><code class="language-python">from pyspark.sql import Window
+
+w = Window.partitionBy("pays").orderBy(F.col("salaire").desc())
+
+df = df.withColumn("rang",        F.row_number().over(w))
+df = df.withColumn("rang_dense",  F.dense_rank().over(w))
+df = df.withColumn("rang_simple", F.rank().over(w))
+df = df.withColumn("ntile_4",     F.ntile(4).over(w))
+df = df.withColumn("precedent",   F.lag("salaire", 1).over(w))
+df = df.withColumn("suivant",     F.lead("salaire", 1).over(w))
+
+w_cum = Window.partitionBy("pays").orderBy("date") \
+              .rowsBetween(Window.unboundedPreceding, Window.currentRow)
+df = df.withColumn("ventes_cum", F.sum("ventes").over(w_cum))
+
+w_3j = Window.partitionBy("pays").orderBy("date").rowsBetween(-2, 0)
+df = df.withColumn("moy_3j", F.avg("ventes").over(w_3j))</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>Window.partitionBy(*cols)</code></td><td>Définit les groupes (équivalent du <code>PARTITION BY</code> SQL). Sans cela, la fenêtre couvre tout le DataFrame.</td></tr>
+<tr><td><code>.orderBy(*cols)</code></td><td>Tri <strong>à l'intérieur</strong> de chaque partition. Obligatoire pour les fonctions de classement et <code>lag</code>/<code>lead</code>.</td></tr>
+<tr><td><code>.rowsBetween(a, b)</code></td><td>Cadre basé sur le nombre de <strong>lignes</strong> physiques. <code>Window.unboundedPreceding</code>, <code>currentRow</code>, <code>unboundedFollowing</code>.</td></tr>
+<tr><td><code>.rangeBetween(a, b)</code></td><td>Cadre basé sur les <strong>valeurs</strong> de la colonne de tri (ex. ±7 jours).</td></tr>
+<tr><td><code>F.row_number()</code></td><td>Numéro de ligne unique (1, 2, 3, ...) — pas d'ex-aequo.</td></tr>
+<tr><td><code>F.rank()</code></td><td>Rang avec sauts en cas d'ex-aequo (1, 2, 2, 4).</td></tr>
+<tr><td><code>F.dense_rank()</code></td><td>Rang sans sauts (1, 2, 2, 3).</td></tr>
+<tr><td><code>F.ntile(n)</code></td><td>Découpe en <code>n</code> paquets équilibrés (utile pour quantiles).</td></tr>
+<tr><td><code>F.lag(col, n, default)</code></td><td>Valeur de la ligne <code>n</code> positions <strong>avant</strong> dans la fenêtre.</td></tr>
+<tr><td><code>F.lead(col, n, default)</code></td><td>Valeur de la ligne <code>n</code> positions <strong>après</strong>.</td></tr>
+<tr><td><code>F.first_value, F.last_value</code></td><td>1re / dernière valeur de la fenêtre.</td></tr>
+<tr><td><code>F.cume_dist()</code></td><td>Distribution cumulative (proportion de lignes ≤ courante).</td></tr>
+<tr><td><code>F.percent_rank()</code></td><td>Rang relatif entre 0 et 1.</td></tr>
+</tbody>
+</table>
+<div class="callout">💡 Pour un <strong>Top N par groupe</strong> : <code>F.row_number().over(w)</code> puis <code>filter("rn &lt;= N")</code>.</div>
+</section>
+
+<section class="chapter" id="s9">
+  <span class="chapter-num">Chapitre 09</span>
+  <h2>Arrays, Maps, Structs &amp; Explode 💥</h2>
+
+  <h3>Création</h3>
+<pre><code class="language-python">df = df.withColumn("tags", F.array(F.lit("a"), F.lit("b"), F.lit("c")))
+df = df.withColumn("info", F.struct("nom", "age"))
+df = df.withColumn("attrs", F.create_map(F.lit("k"), F.col("v")))</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.array(*cols)</code></td><td>Crée un tableau à partir de plusieurs colonnes/littéraux. Tous les éléments doivent avoir le même type.</td></tr>
+<tr><td><code>F.struct(*cols)</code></td><td>Crée une struct (objet composite avec champs nommés).</td></tr>
+<tr><td><code>F.create_map(k1, v1, ...)</code></td><td>Crée une map à partir de paires clé/valeur alternées.</td></tr>
+</tbody>
+</table>
+
+  <h3>Explode</h3>
+<pre><code class="language-python">df.withColumn("tag", F.explode("tags"))
+df.withColumn("tag", F.explode_outer("tags"))
+df.select("id", F.posexplode("tags").alias("pos", "tag"))
+df.select("id", F.posexplode_outer("tags").alias("pos", "tag"))
+df.select("id", F.explode("attrs").alias("k", "v"))</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.explode(col)</code></td><td>Transforme un tableau en lignes (1 ligne par élément). Les lignes avec tableau <code>null</code> ou vide <strong>sont supprimées</strong>.</td></tr>
+<tr><td><code>F.explode_outer(col)</code></td><td>Comme <code>explode</code> mais conserve les lignes avec tableau null/vide (la valeur devient <code>NULL</code>).</td></tr>
+<tr><td><code>F.posexplode(col)</code></td><td>Comme <code>explode</code> mais ajoute aussi l'index de position (0-indexé).</td></tr>
+<tr><td><code>F.posexplode_outer(col)</code></td><td>Version "outer" de <code>posexplode</code>.</td></tr>
+<tr><td><code>F.explode</code> sur une map</td><td>Donne deux colonnes (<code>key</code>, <code>value</code>).</td></tr>
+<tr><td><code>F.inline(col)</code></td><td>Comme <code>explode</code> mais pour un tableau <strong>de structs</strong> : explose les structs en colonnes.</td></tr>
+</tbody>
+</table>
+
+  <h3>Manipulation de tableaux</h3>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.size(col)</code></td><td>Nombre d'éléments d'un tableau ou d'une map.</td></tr>
+<tr><td><code>F.array_contains(col, val)</code></td><td><code>True</code> si le tableau contient <code>val</code>.</td></tr>
+<tr><td><code>F.array_distinct(col)</code></td><td>Supprime les doublons d'un tableau.</td></tr>
+<tr><td><code>F.array_union(a, b)</code></td><td>Union (sans doublons).</td></tr>
+<tr><td><code>F.array_intersect(a, b)</code></td><td>Intersection.</td></tr>
+<tr><td><code>F.array_except(a, b)</code></td><td>Différence (<code>a \ b</code>).</td></tr>
+<tr><td><code>F.sort_array(col, asc=True)</code></td><td>Trie un tableau.</td></tr>
+<tr><td><code>F.array_min(col), F.array_max(col)</code></td><td>Min / max d'un tableau.</td></tr>
+<tr><td><code>F.concat(a, b)</code></td><td>Concatène deux tableaux (ou deux strings).</td></tr>
+<tr><td><code>F.slice(col, start, length)</code></td><td>Sous-tableau (start est <strong>1-indexé</strong>).</td></tr>
+<tr><td><code>F.element_at(col, i)</code></td><td>Élément à l'index <code>i</code> (1-indexé pour les tableaux ; clé pour les maps).</td></tr>
+<tr><td><code>F.transform(col, fn)</code></td><td>Applique une fonction à chaque élément (équivaut à <code>map</code>). Spark 3+.</td></tr>
+<tr><td><code>F.filter(col, fn)</code></td><td>Garde les éléments respectant <code>fn</code>.</td></tr>
+<tr><td><code>F.aggregate(col, init, fn)</code></td><td>Réduction (<code>reduce</code>/<code>fold</code>) sur un tableau.</td></tr>
+<tr><td><code>F.exists(col, fn)</code></td><td><code>True</code> si <strong>au moins un</strong> élément satisfait <code>fn</code>.</td></tr>
+<tr><td><code>F.forall(col, fn)</code></td><td><code>True</code> si <strong>tous</strong> les éléments satisfont <code>fn</code>.</td></tr>
+<tr><td><code>F.zip_with(a, b, fn)</code></td><td>Combine deux tableaux élément par élément.</td></tr>
+</tbody>
+</table>
+
+  <h3>Structs</h3>
+<pre><code class="language-python">df.select("info.nom", "info.age")
+df.select(F.col("info.*"))
+df = df.withColumn("info", F.col("info").withField("email", F.lit("...")))
+df = df.withColumn("info", F.col("info").dropFields("age"))</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>col.field</code> ou <code>"struct.field"</code></td><td>Accède à un champ d'une struct par notation pointée.</td></tr>
+<tr><td><code>F.col("struct.*")</code></td><td>Aplatit tous les champs d'une struct au niveau supérieur.</td></tr>
+<tr><td><code>.withField(name, val)</code></td><td>Ajoute / remplace un champ dans une struct existante (Spark 3.1+).</td></tr>
+<tr><td><code>.dropFields(*names)</code></td><td>Retire des champs d'une struct.</td></tr>
+</tbody>
+</table>
+
+<div class="callout">💡 <strong>Inverse de explode</strong> : pour reconstituer un tableau à partir de lignes, utiliser <code>collect_list</code> / <code>collect_set</code> dans un <code>groupBy</code>.</div>
+</section>
+
+<section class="chapter" id="s10">
+  <span class="chapter-num">Chapitre 10</span>
+  <h2>Fonctions string</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.lower(col)</code></td><td>Tout en minuscules.</td></tr>
+<tr><td><code>F.upper(col)</code></td><td>Tout en majuscules.</td></tr>
+<tr><td><code>F.initcap(col)</code></td><td>Capitalise la 1re lettre de chaque mot.</td></tr>
+<tr><td><code>F.length(col)</code></td><td>Longueur de la chaîne (en caractères).</td></tr>
+<tr><td><code>F.trim(col)</code></td><td>Supprime les espaces en début et fin.</td></tr>
+<tr><td><code>F.ltrim, F.rtrim</code></td><td>Trim à gauche / à droite uniquement.</td></tr>
+<tr><td><code>F.lpad(col, n, pad)</code></td><td>Complète à gauche jusqu'à <code>n</code> caractères.</td></tr>
+<tr><td><code>F.rpad(col, n, pad)</code></td><td>Complète à droite.</td></tr>
+<tr><td><code>F.concat(*cols)</code></td><td>Concatène plusieurs colonnes string (renvoie <code>NULL</code> si l'une est <code>NULL</code>).</td></tr>
+<tr><td><code>F.concat_ws(sep, *cols)</code></td><td>Concatène avec un séparateur, ignore les <code>NULL</code>.</td></tr>
+<tr><td><code>F.substring(col, start, len)</code></td><td>Sous-chaîne (start <strong>1-indexé</strong>).</td></tr>
+<tr><td><code>F.split(col, pattern)</code></td><td>Découpe une chaîne en tableau selon une regex.</td></tr>
+<tr><td><code>F.regexp_replace(col, pat, repl)</code></td><td>Remplace les occurrences d'une regex.</td></tr>
+<tr><td><code>F.regexp_extract(col, pat, idx)</code></td><td>Extrait un groupe de capture d'une regex.</td></tr>
+<tr><td><code>F.translate(col, from, to)</code></td><td>Remplace caractère par caractère (comme <code>tr</code> en Unix).</td></tr>
+<tr><td><code>F.instr(col, sub)</code></td><td>Position de la 1re occurrence de <code>sub</code> (1-indexé, 0 si absent).</td></tr>
+<tr><td><code>F.locate(sub, col, pos)</code></td><td>Comme <code>instr</code> mais avec position de départ.</td></tr>
+<tr><td><code>F.repeat(col, n)</code></td><td>Répète la chaîne <code>n</code> fois.</td></tr>
+<tr><td><code>F.reverse(col)</code></td><td>Inverse la chaîne (ou un tableau).</td></tr>
+<tr><td><code>F.format_string(fmt, *cols)</code></td><td>Formatage style <code>printf</code> (ex. <code>"%s a %d ans"</code>).</td></tr>
+<tr><td><code>F.format_number(col, decimals)</code></td><td>Formate un nombre avec séparateurs et décimales fixes.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s11">
+  <span class="chapter-num">Chapitre 11</span>
+  <h2>Fonctions date / heure 📅</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.current_date()</code></td><td>Date du jour (sans heure).</td></tr>
+<tr><td><code>F.current_timestamp()</code></td><td>Timestamp courant.</td></tr>
+<tr><td><code>F.to_date(col, fmt)</code></td><td>Parse une string en <code>DateType</code>.</td></tr>
+<tr><td><code>F.to_timestamp(col, fmt)</code></td><td>Parse une string en <code>TimestampType</code>.</td></tr>
+<tr><td><code>F.date_format(col, fmt)</code></td><td>Formate une date en string (<code>"yyyy-MM-dd"</code>...).</td></tr>
+<tr><td><code>F.year, F.month, F.dayofmonth</code></td><td>Extraction d'unités.</td></tr>
+<tr><td><code>F.dayofweek(col)</code></td><td>Jour de la semaine (1 = dimanche aux US par défaut).</td></tr>
+<tr><td><code>F.dayofyear, F.weekofyear</code></td><td>Numéro du jour / de la semaine dans l'année.</td></tr>
+<tr><td><code>F.hour, F.minute, F.second</code></td><td>Composantes d'un timestamp.</td></tr>
+<tr><td><code>F.date_add(col, n)</code></td><td>Ajoute <code>n</code> jours.</td></tr>
+<tr><td><code>F.date_sub(col, n)</code></td><td>Retire <code>n</code> jours.</td></tr>
+<tr><td><code>F.add_months(col, n)</code></td><td>Ajoute <code>n</code> mois.</td></tr>
+<tr><td><code>F.datediff(end, start)</code></td><td>Différence en <strong>jours</strong>.</td></tr>
+<tr><td><code>F.months_between(end, start)</code></td><td>Différence en mois (peut être fractionnaire).</td></tr>
+<tr><td><code>F.last_day(col)</code></td><td>Dernier jour du mois de la date donnée.</td></tr>
+<tr><td><code>F.trunc(col, unit)</code></td><td>Tronque une date à <code>"year"</code> ou <code>"month"</code>.</td></tr>
+<tr><td><code>F.date_trunc(unit, col)</code></td><td>Tronque un timestamp à <code>"hour"</code>, <code>"minute"</code>, <code>"day"</code>, etc.</td></tr>
+<tr><td><code>F.from_unixtime(epoch)</code></td><td>Convertit un timestamp Unix en string formatée.</td></tr>
+<tr><td><code>F.unix_timestamp(col, fmt)</code></td><td>Convertit en timestamp Unix (secondes depuis 1970).</td></tr>
+<tr><td><code>F.window(col, "10 minutes")</code></td><td>Crée des fenêtres temporelles (utile en streaming/agrégations temporelles).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s12">
+  <span class="chapter-num">Chapitre 12</span>
+  <h2>Gestion des NULL</h2>
+<pre><code class="language-python">df.na.drop()
+df.na.drop(how="all")
+df.na.drop(subset=["nom", "age"])
+df.na.drop(thresh=2)
+
+df.na.fill(0)
+df.na.fill({"age": 0, "nom": "?"})
+
+df.na.replace(["?", "N/A"], None)</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.na.drop(how, thresh, subset)</code></td><td>Supprime les lignes contenant des nulls. <code>how="any"</code> (défaut) supprime si au moins un null ; <code>how="all"</code> seulement si tout est null ; <code>thresh=k</code> exige au moins <code>k</code> valeurs non-null.</td></tr>
+<tr><td><code>df.na.fill(value, subset)</code></td><td>Remplace les nulls par une valeur (scalaire ou dict colonne→valeur).</td></tr>
+<tr><td><code>df.na.replace(to_replace, value)</code></td><td>Remplace certaines valeurs par d'autres (peut servir à transformer <code>"?"</code> → <code>None</code>).</td></tr>
+<tr><td><code>F.coalesce(*cols)</code></td><td>1re valeur non-null parmi les colonnes données.</td></tr>
+<tr><td><code>F.nvl(a, default)</code></td><td>Équivalent de <code>coalesce(a, default)</code> (Spark 3.5+).</td></tr>
+<tr><td><code>F.ifnull(a, default)</code></td><td>Pareil que <code>nvl</code>.</td></tr>
+<tr><td><code>F.nanvl(a, b)</code></td><td>Renvoie <code>b</code> si <code>a</code> est <code>NaN</code> (spécifique aux flottants, distinct de <code>NULL</code>).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s13">
+  <span class="chapter-num">Chapitre 13</span>
+  <h2>Union, intersect, except</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df1.union(df2)</code></td><td>Concatène par <strong>position</strong> des colonnes. Les schémas doivent correspondre (même nb et types).</td></tr>
+<tr><td><code>df1.unionByName(df2)</code></td><td>Concatène par <strong>nom</strong> de colonne. Plus sûr.</td></tr>
+<tr><td><code>df1.unionByName(df2, allowMissingColumns=True)</code></td><td>Tolère les colonnes manquantes (remplies de <code>NULL</code>). Spark 3.1+.</td></tr>
+<tr><td><code>df1.intersect(df2)</code></td><td>Lignes présentes dans les deux (sans doublons).</td></tr>
+<tr><td><code>df1.intersectAll(df2)</code></td><td>Idem mais conserve les doublons.</td></tr>
+<tr><td><code>df1.subtract(df2)</code></td><td>Lignes de <code>df1</code> absentes de <code>df2</code> (sans doublons).</td></tr>
+<tr><td><code>df1.exceptAll(df2)</code></td><td>Idem mais conserve les doublons.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s14">
+  <span class="chapter-num">Chapitre 14</span>
+  <h2>UDF (User-Defined Functions)</h2>
+<pre><code class="language-python">@F.udf(T.IntegerType())
+def carre(x):
+    return x * x if x is not None else None
+
+df.withColumn("c", carre("age"))</code></pre>
+<pre><code class="language-python">from pyspark.sql.functions import pandas_udf
+import pandas as pd
+
+@pandas_udf(T.DoubleType())
+def normaliser(s: pd.Series) -&gt; pd.Series:
+    return (s - s.mean()) / s.std()</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>F.udf(fn, returnType)</code></td><td>Enrobe une fonction Python pour l'utiliser sur un DataFrame. ⚠️ Lent (sérialisation row-by-row Python ↔ JVM).</td></tr>
+<tr><td><code>@F.udf(returnType)</code></td><td>Version décorateur, pratique.</td></tr>
+<tr><td><code>@pandas_udf(returnType)</code></td><td>UDF <strong>vectorisée</strong> : reçoit/renvoie une <code>pd.Series</code> ou <code>pd.DataFrame</code>. Beaucoup plus rapide grâce à Apache Arrow.</td></tr>
+<tr><td><code>spark.udf.register("nom", fn)</code></td><td>Enregistre l'UDF pour l'utiliser dans <code>spark.sql(...)</code>.</td></tr>
+</tbody>
+</table>
+<div class="callout warn">🚨 Toujours préférer une fonction native <code>pyspark.sql.functions</code> à une UDF. Si nécessaire, choisir une <code>pandas_udf</code> plutôt qu'une UDF Python classique.</div>
+</section>
+
+<section class="chapter" id="s15">
+  <span class="chapter-num">Chapitre 15</span>
+  <h2>SQL natif</h2>
+<pre><code class="language-python">df.createOrReplaceTempView("personnes")
+
+result = spark.sql("""
+    SELECT pays, AVG(age) AS age_moyen
+    FROM personnes
+    WHERE age &gt; 18
+    GROUP BY pays
+    ORDER BY age_moyen DESC
+""")</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.createOrReplaceTempView(name)</code></td><td>Crée (ou remplace) une vue temporaire visible dans la <code>SparkSession</code> courante.</td></tr>
+<tr><td><code>df.createOrReplaceGlobalTempView(name)</code></td><td>Vue accessible entre sessions (préfixe <code>global_temp.</code>).</td></tr>
+<tr><td><code>spark.sql(query)</code></td><td>Exécute une requête SQL et renvoie un DataFrame.</td></tr>
+<tr><td><code>spark.table(name)</code></td><td>Charge une table/vue enregistrée.</td></tr>
+<tr><td><code>spark.catalog.listTables()</code></td><td>Liste les tables/vues du catalogue.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s16">
+  <span class="chapter-num">Chapitre 16</span>
+  <h2>Écriture de fichiers</h2>
+<pre><code class="language-python">(df.write
+   .mode("overwrite")
+   .partitionBy("annee", "mois")
+   .parquet("path/"))</code></pre>
+<table>
+<thead><tr><th>Élément</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>.mode("overwrite")</code></td><td>Remplace les données existantes.</td></tr>
+<tr><td><code>.mode("append")</code></td><td>Ajoute aux données existantes.</td></tr>
+<tr><td><code>.mode("ignore")</code></td><td>Ne fait rien si la destination existe déjà.</td></tr>
+<tr><td><code>.mode("error")</code></td><td>Échoue si la destination existe (défaut).</td></tr>
+<tr><td><code>.partitionBy(*cols)</code></td><td>Partitionne physiquement les fichiers de sortie selon les valeurs des colonnes (utile pour le pruning à la lecture).</td></tr>
+<tr><td><code>.bucketBy(n, *cols)</code></td><td>Bucketing : répartit les données dans <code>n</code> fichiers selon un hash (pour optimiser les jointures futures).</td></tr>
+<tr><td><code>.format("delta")</code></td><td>Spécifie un format (delta, parquet, csv, json, orc, avro...).</td></tr>
+<tr><td><code>.option(k, v)</code></td><td>Options spécifiques au format (<code>compression</code>, <code>header</code>, <code>sep</code>...).</td></tr>
+<tr><td><code>df.coalesce(n)</code></td><td>Réduit le nombre de partitions (sans shuffle). Utile avant écriture pour limiter le nombre de fichiers de sortie.</td></tr>
+<tr><td><code>df.repartition(n, *cols)</code></td><td>Re-partitionne avec shuffle. Permet d'équilibrer ou de partitionner par colonne.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="chapter" id="s17">
+  <span class="chapter-num">Chapitre 17</span>
+  <h2>Performance &amp; bonnes pratiques ⚡</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>df.cache()</code></td><td>Met en cache (défaut <code>MEMORY_AND_DISK</code>). Utile si le DataFrame est réutilisé plusieurs fois.</td></tr>
+<tr><td><code>df.persist(level)</code></td><td>Idem mais permet de choisir le niveau (<code>MEMORY_ONLY</code>, <code>DISK_ONLY</code>...).</td></tr>
+<tr><td><code>df.unpersist()</code></td><td>Libère le cache.</td></tr>
+<tr><td><code>df.rdd.getNumPartitions()</code></td><td>Nombre de partitions actuelles.</td></tr>
+<tr><td><code>df.repartition(n)</code></td><td>Re-partitionne avec shuffle (pour équilibrer).</td></tr>
+<tr><td><code>df.repartition(n, "col")</code></td><td>Partitionne par hash sur <code>col</code>.</td></tr>
+<tr><td><code>df.coalesce(n)</code></td><td>Diminue le nb de partitions sans shuffle (uniquement réduction).</td></tr>
+<tr><td><code>F.broadcast(df)</code></td><td>Envoie tout le DataFrame à chaque exécuteur — accélère les jointures avec petites tables.</td></tr>
+<tr><td><code>df.hint("broadcast")</code></td><td>Hint alternative pour forcer un type de jointure.</td></tr>
+</tbody>
+</table>
+<div class="callout">
+🚀 <strong>Règles d'or</strong>
+<ul>
+  <li>Filtrer <strong>le plus tôt possible</strong> (predicate pushdown).</li>
+  <li>Sélectionner uniquement les colonnes nécessaires.</li>
+  <li>Éviter les UDF Python si une fonction native existe.</li>
+  <li>Utiliser <code>broadcast()</code> pour les petites tables (&lt; ~100 Mo).</li>
+  <li><code>cache()</code> un DataFrame réutilisé plusieurs fois.</li>
+  <li>Préférer <strong>Parquet</strong> à CSV/JSON.</li>
+  <li>Activer l'<strong>AQE</strong> : <code>spark.sql.adaptive.enabled=true</code>.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter" id="s18">
+  <span class="chapter-num">Chapitre 18</span>
+  <h2>Équivalences SQL ↔ DataFrame</h2>
+<table>
+<thead><tr><th>SQL</th><th>PySpark DataFrame</th></tr></thead>
+<tbody>
+<tr><td><code>SELECT a, b</code></td><td><code>df.select("a", "b")</code></td></tr>
+<tr><td><code>WHERE x &gt; 10</code></td><td><code>df.filter(F.col("x") &gt; 10)</code></td></tr>
+<tr><td><code>GROUP BY x</code></td><td><code>df.groupBy("x")</code></td></tr>
+<tr><td><code>ORDER BY x DESC</code></td><td><code>df.orderBy(F.col("x").desc())</code></td></tr>
+<tr><td><code>LIMIT 10</code></td><td><code>df.limit(10)</code></td></tr>
+<tr><td><code>DISTINCT</code></td><td><code>df.distinct()</code></td></tr>
+<tr><td><code>INNER JOIN</code></td><td><code>df1.join(df2, "id")</code></td></tr>
+<tr><td><code>LEFT JOIN</code></td><td><code>df1.join(df2, "id", "left")</code></td></tr>
+<tr><td><code>UNION ALL</code></td><td><code>df1.union(df2)</code></td></tr>
+<tr><td><code>CASE WHEN</code></td><td><code>F.when(...).otherwise(...)</code></td></tr>
+<tr><td><code>COALESCE(a,b)</code></td><td><code>F.coalesce("a", "b")</code></td></tr>
+<tr><td><code>LATERAL VIEW EXPLODE</code></td><td><code>df.withColumn("x", F.explode("col"))</code></td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+</div>
+</div>
+
+<footer>
+  <em>Bon Spark ⚡</em>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+</body>
+</html>
